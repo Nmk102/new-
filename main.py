@@ -1,14 +1,51 @@
+import contextlib
+
 from drawzero import *
+
+class Pickup:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def check_collision(self, x, y):
+        return (self.x <= x <= self.x + 15) and (self.y <= y <= self.y + 15)
+
+    def draw(self):
+        filled_rect(color, (self.x, self.y), 15, 15)
+
+class Hero:
+    def __init__(self, x, y):
+        self.color = C.red
+        self.speed = 10
+        self.size = 35
+
+        self.x = x
+        self.y = y
+
+    def update(self, dx, dy):
+        self.x += dx * self.speed
+        self.y += dy * self.speed
+
+    def draw(self):
+        filled_rect(C.white, (self.x, self.y), 15, 15)
+
+
+hero = Hero(500, 500)
 
 x = y = 500
 color = C.red
 presses = 0
+
+pickups = [
+    Pickup(100, 200),
+    Pickup(200, 300),
+    Pickup(300, 400),
+]
+
 while True:
-    speed = 12 if keyboard.pressed('shift') else 4
     dx = keyboard.axis(('left', 'a'), ('right', 'd'))
     dy = keyboard.axis(('up', 'w'), ('down', 's'))
-    x += speed * dx
-    y += speed * dy
+    hero.update(dx, dy)
     if keyboard.just_pressed('space'):
         presses += 1
         color = C.blue if color == C.red else C.red
@@ -21,6 +58,14 @@ while True:
     text(C.white, 'Space changes color once; click places the square', (500, 205), 30)
     text(C.cyan, f'Axis: ({dx}, {dy})   Shift: {keyboard.pressed("shift")}', (500, 300), 36)
     text(C.yellow, f'Space presses: {presses}', (500, 360), 36)
-    filled_rect(color, (x, y), 35, 35)
+    #filled_rect(color, (x, y), 35, 35)
     filled_circle(C.yellow, mouse.pos, 6)
+
+    hero.draw()
+
+    for pickup in pickups[:]:
+        if (pickup.check_collision(hero.x, hero.y)):
+            pickups.remove(pickup)
+        else:
+            pickup.draw()
     tick(fps=60)
