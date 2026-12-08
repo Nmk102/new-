@@ -16,7 +16,7 @@ class Camera:
             self.y += dy * self.speed
         if self.follow:
             self.x = target.x + 7 - 500
-            self.y = target.y + 7 - 500
+            self.y = 0
 
     def apply(self, x, y):
         return (x - self.x, y - self.y)
@@ -45,10 +45,14 @@ class Wall:
     def draw(self):
         filled_rect(C.gray, camera.apply(self.x, self.y), self.width, self.height)
 
+class Spike(Wall):
+    def draw(self):
+        filled_rect(C.red, camera.apply(self.x, self.y), self.width, self.height)
+
 class Hero:
     def __init__(self, x, y):
         self.color = C.red
-        self.speed = 10
+        self.speed = 5
         self.size = 35
 
         self.x = x
@@ -85,17 +89,28 @@ pickups = [
 ]
 
 walls = [
-    Wall(400, 400, 200, 20),
-    Wall(700, 500, 20, 200),
-    Wall(150, 600, 250, 20),
-    Wall(1500, 300, 20, 400),
+    Wall(0, 250, 4000, 20),
+    Wall(0, 750, 4000, 20),
+]
+
+spikes = [
+    Spike(900, 710, 40, 40),
+    Spike(1300, 270, 40, 160),
+    Spike(1700, 550, 40, 200),
+    Spike(2100, 270, 40, 220),
+    Spike(2500, 490, 40, 40),
+    Spike(2900, 550, 40, 200),
 ]
 
 while True:
-    dx = keyboard.axis('left', 'right')
-    dy = keyboard.axis('up', 'down')
+    dx = 1
+    dy = -1 if keyboard.pressed('up') else 1
     hero.update(dx, dy)
-    if dx != 0 or dy != 0:
+    for spike in spikes:
+        if spike.check_collision(hero.x, hero.y, 15) or hero.x >= 3500:
+            hero.x, hero.y = 500, 500
+            camera.follow = True
+    if keyboard.pressed('up'):
         camera.follow = True
     camera.update(hero, keyboard.axis('a', 'd'), keyboard.axis('w', 's'))
     if keyboard.just_pressed('space'):
@@ -106,7 +121,7 @@ while True:
             x, y = event.pos
     clear()
     text(C.white, 'CONTROLS / STATE', (500, 70), 48)
-    text(C.white, 'Arrows move hero; WASD moves camera', (500, 150), 32)
+    text(C.white, 'Up arrow flies up; WASD moves camera', (500, 150), 32)
     text(C.white, 'Space changes color once; click places the square', (500, 205), 30)
     text(C.cyan, f'Axis: ({dx}, {dy})   Shift: {keyboard.pressed("shift")}', (500, 300), 36)
     text(C.yellow, f'Space presses: {presses}', (500, 360), 36)
@@ -117,6 +132,9 @@ while True:
 
     for wall in walls:
         wall.draw()
+
+    for spike in spikes:
+        spike.draw()
 
     for pickup in pickups[:]:
         if (pickup.check_collision(hero.x, hero.y)):
