@@ -13,6 +13,19 @@ class Pickup:
     def draw(self):
         filled_rect(color, (self.x, self.y), 15, 15)
 
+class Wall:
+    def __init__(self, x, y, width, height):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+
+    def check_collision(self, x, y, size):
+        return x < self.x + self.width and x + size > self.x and y < self.y + self.height and y + size > self.y
+
+    def draw(self):
+        filled_rect(C.gray, (self.x, self.y), self.width, self.height)
+
 class Hero:
     def __init__(self, x, y):
         self.color = C.red
@@ -23,8 +36,17 @@ class Hero:
         self.y = y
 
     def update(self, dx, dy):
-        self.x += dx * self.speed
-        self.y += dy * self.speed
+        for i in range(self.speed):
+            if not self.check_walls(self.x + dx, self.y):
+                self.x += dx
+            if not self.check_walls(self.x, self.y + dy):
+                self.y += dy
+
+    def check_walls(self, x, y):
+        for wall in walls:
+            if wall.check_collision(x, y, 15):
+                return True
+        return False
 
     def draw(self):
         filled_rect(C.white, (self.x, self.y), 15, 15)
@@ -40,6 +62,12 @@ pickups = [
     Pickup(100, 200),
     Pickup(200, 300),
     Pickup(300, 400),
+]
+
+walls = [
+    Wall(400, 400, 200, 20),
+    Wall(700, 500, 20, 200),
+    Wall(150, 600, 250, 20),
 ]
 
 while True:
@@ -62,6 +90,9 @@ while True:
     filled_circle(C.yellow, mouse.pos, 6)
 
     hero.draw()
+
+    for wall in walls:
+        wall.draw()
 
     for pickup in pickups[:]:
         if (pickup.check_collision(hero.x, hero.y)):
