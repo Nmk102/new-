@@ -10,8 +10,6 @@ SCREEN_CENTER = 500
 
 WALL_COLOR = C.gray
 SPIKE_COLOR = C.red
-PICKUP_COLOR = C.red
-PICKUP_SIZE = 15
 
 LEVEL_END = 3500
 
@@ -27,10 +25,4 @@ SPIKES = [
     (2100, 270, 40, 220),
     (2500, 490, 40, 40),
     (2900, 550, 40, 200),
-]
-
-PICKUPS = [
-    (100, 200),
-    (200, 300),
-    (300, 400),
 ]
