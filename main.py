@@ -2,6 +2,20 @@ import contextlib
 
 from drawzero import *
 
+class GameClass:
+    def __init__(self, x, y, width, height, color):
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+        self.color = color
+
+    def check_collision(self, x, y, size):
+        return x < self.x + self.width and x + size > self.x and y < self.y + self.height and y + size > self.y
+
+    def draw(self):
+        filled_rect(self.color, camera.apply(self.x, self.y), self.width, self.height)
+
 class Camera:
     def __init__(self):
         self.x = 0
@@ -15,48 +29,32 @@ class Camera:
             self.x += dx * self.speed
             self.y += dy * self.speed
         if self.follow:
-            self.x = target.x + 7 - 500
+            self.x = target.x + target.width // 2 - 500
             self.y = 0
 
     def apply(self, x, y):
         return (x - self.x, y - self.y)
 
-class Pickup:
+class Pickup(GameClass):
     def __init__(self, x, y):
-        self.x = x
-        self.y = y
-
-    def check_collision(self, x, y):
-        return (self.x <= x <= self.x + 15) and (self.y <= y <= self.y + 15)
+        super().__init__(x, y, 15, 15, C.red)
 
     def draw(self):
-        filled_rect(color, camera.apply(self.x, self.y), 15, 15)
+        self.color = color
+        super().draw()
 
-class Wall:
-    def __init__(self, x, y, width, height):
-        self.x = x
-        self.y = y
-        self.width = width
-        self.height = height
-
-    def check_collision(self, x, y, size):
-        return x < self.x + self.width and x + size > self.x and y < self.y + self.height and y + size > self.y
-
-    def draw(self):
-        filled_rect(C.gray, camera.apply(self.x, self.y), self.width, self.height)
+class Wall(GameClass):
+    def __init__(self, x, y, width, height, color=C.gray):
+        super().__init__(x, y, width, height, color)
 
 class Spike(Wall):
-    def draw(self):
-        filled_rect(C.red, camera.apply(self.x, self.y), self.width, self.height)
+    def __init__(self, x, y, width, height):
+        super().__init__(x, y, width, height, C.red)
 
-class Hero:
+class Hero(GameClass):
     def __init__(self, x, y):
-        self.color = C.red
+        super().__init__(x, y, 15, 15, C.white)
         self.speed = 5
-        self.size = 35
-
-        self.x = x
-        self.y = y
 
     def update(self, dx, dy):
         for i in range(self.speed):
@@ -67,12 +65,9 @@ class Hero:
 
     def check_walls(self, x, y):
         for wall in walls:
-            if wall.check_collision(x, y, 15):
+            if wall.check_collision(x, y, self.width):
                 return True
         return False
-
-    def draw(self):
-        filled_rect(C.white, camera.apply(self.x, self.y), 15, 15)
 
 
 hero = Hero(500, 500)
@@ -137,7 +132,7 @@ while True:
         spike.draw()
 
     for pickup in pickups[:]:
-        if (pickup.check_collision(hero.x, hero.y)):
+        if (pickup.check_collision(hero.x, hero.y, hero.width)):
             pickups.remove(pickup)
         else:
             pickup.draw()
