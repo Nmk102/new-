@@ -1,10 +1,8 @@
 from drawzero import *
+from core.camera import Camera
 
 import config
-from core.camera import Camera
-from objects.hero import Hero
-from objects.wall import Wall
-from objects.spike import Spike
+from objects import Hero, Wall, Spike
 
 class World:
     def __init__(self):

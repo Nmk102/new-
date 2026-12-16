@@ -1,6 +1,6 @@
 from drawzero import *
-
-from world import World
+import random
+from core.world import World
 
 def main():
     world = World()
